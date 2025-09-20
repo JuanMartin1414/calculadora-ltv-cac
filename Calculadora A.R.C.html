@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora LTV vs CAC Avanzada v2.0 - ARC Ads</title>
+    <meta name="description" content="Calculadora profesional con presets por ICP, fórmulas mejoradas y recomendaciones inteligentes para optimizar campañas de Google Ads en SaaS">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .feedback-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-bottom: 2px solid #e9ecef;
+            text-align: center;
+        }
+
+        .feedback-section h3 {
+            color: #495057;
+            margin-bottom: 15px;
+        }
+
+        .feedback-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .feedback-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .feedback-btn:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+
+        .feedback-btn.secondary {
+            background: #6c757d;
+        }
+
+        .feedback-btn.secondary:hover {
+            background: #5a6268;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .section {
+            margin-bottom: 40px;
+            padding: 30px;
+            border: 2px solid #f0f0f0;
+            border-radius: 15px;
+            background: #fafafa;
+        }
+
+        .section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .explanation-box {
+            background: #e3f2fd;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border-left: 5px solid #2196f3;
+        }
+
+        .explanation-box h4 {
+            color: #1976d2;
+            margin-bottom: 10px;
+        }
+
+        .explanation-box p {
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .checklist-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .checklist-item {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #e0e0e0;
+            transition: all 0.3s ease;
+        }
+
+        .checklist-item:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+        }
+
+        .checklist-item h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #667eea;
+        }
+
+        .checkbox-item label {
+            font-size: 0.95rem;
+            color: #555;
+            cursor: pointer;
+        }
+
+        .score-display {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .score-display h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .score-number {
+            font-size: 3rem;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .score-description {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .calculator-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .input-help {
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        .results {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .scenario {
+            margin-bottom: 25px;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 5px solid;
+        }
+
+        .scenario.optimistic {
+            background: #e8f5e8;
+            border-left-color: #4caf50;
+        }
+
+        .scenario.realistic {
+            background: #e3f2fd;
+            border-left-color: #2196f3;
+        }
+
+        .scenario.pessimistic {
+            background: #ffebee;
+            border-left-color: #f44336;
+        }
+
+        .scenario h4 {
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+
+        .cac-result {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #333;
+            margin: 10px 0;
+        }
+
+        .chart-container {
+            margin-top: 30px;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn.secondary {
+            background: #6c757d;
+            margin-top: 10px;
+        }
+
+        .btn.secondary:hover {
+            background: #5a6268;
+        }
+
+        .instructions {
+            background: #e3f2fd;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border-left: 5px solid #2196f3;
+        }
+
+        .instructions h3 {
+            color: #1976d2;
+            margin-bottom: 15px;
+        }
+
+        .instructions ol {
+            color: #333;
+            padding-left: 20px;
+        }
+
+        .instructions li {
+            margin-bottom: 8px;
+        }
+
+        .export-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .export-section h3 {
+            color: #495057;
+            margin-bottom: 15px;
+        }
+
+        .export-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .export-btn {
+            background: #17a2b8;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .export-btn:hover {
+            background: #138496;
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 768px) {
+            .calculator-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .checklist-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+
+            .feedback-buttons, .export-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Calculadora LTV vs CAC Avanzada v2.0</h1>
+            <p>Herramienta profesional con presets por ICP, fórmulas mejoradas y recomendaciones inteligentes para SaaS</p>
+        </div>
+
+        <div class="feedback-section">
+            <h3>💬 ¿Te gusta esta herramienta?</h3>
+            <div class="feedback-buttons">
+                <a href="mailto:Juan@arc-ads.company?subject=Feedback Calculadora LTV vs CAC&body=Me gusta la herramienta porque..." class="feedback-btn">👍 Me gusta</a>
+                <a href="mailto:Juan@arc-ads.company?subject=Sugerencia Calculadora LTV vs CAC&body=Me gustaría que agregues..." class="feedback-btn secondary">💡 Sugerencia</a>
+                <a href="mailto:Juan@arc-ads.company?subject=Problema Calculadora LTV vs CAC&body=Encontré un problema..." class="feedback-btn secondary">🐛 Reportar problema</a>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="instructions">
+                <h3>📋 Cómo usar esta herramienta:</h3>
+                <ol>
+                    <li><strong>Selecciona un preset</strong> que se ajuste a tu tipo de cliente (B2B SMB, Mid-market, Enterprise, B2C)</li>
+                    <li><strong>Completa el checklist</strong> marcando las características que aplican a tu cliente objetivo</li>
+                    <li><strong>Obtén tu score LTV</strong> que te indicará la probabilidad de alto valor</li>
+                    <li><strong>Ajusta los datos</strong> según tu caso específico (ARPU, churn, margen, CAC)</li>
+                    <li><strong>Analiza los 3 escenarios</strong> para tomar decisiones informadas</li>
+                    <li><strong>Visualiza el ROI</strong> en el gráfico interactivo</li>
+                    <li><strong>Exporta los resultados</strong> para presentar a clientes</li>
+                </ol>
+            </div>
+
+            <!-- Selector de Presets -->
+            <div class="section">
+                <h2>🎯 Selecciona tu Tipo de Cliente (Preset)</h2>
+                <div class="explanation-box">
+                    <h4>¿Qué es un preset?</h4>
+                    <p>Los presets son configuraciones predefinidas con valores típicos para diferentes tipos de clientes SaaS. Selecciona el que más se ajuste a tu caso y luego puedes personalizar los valores.</p>
+                </div>
+                
+                <div class="preset-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 20px;">
+                    <div class="preset-card" onclick="loadPreset('b2b_smb')" style="background: white; padding: 20px; border-radius: 10px; border: 2px solid #e0e0e0; cursor: pointer; transition: all 0.3s ease;">
+                        <h4 style="color: #333; margin-bottom: 10px;">🏢 B2B SMB</h4>
+                        <p style="font-size: 0.9rem; color: #666; margin-bottom: 10px;">Empresas pequeñas y medianas</p>
+                        <div style="font-size: 0.8rem; color: #888;">
+                            <div>ARPU: $150/mes</div>
+                            <div>Churn: 4% mensual</div>
+                            <div>CAC: $800</div>
+                        </div>
+                    </div>
+                    
+                    <div class="preset-card" onclick="loadPreset('mid_market')" style="background: white; padding: 20px; border-radius: 10px; border: 2px solid #e0e0e0; cursor: pointer; transition: all 0.3s ease;">
+                        <h4 style="color: #333; margin-bottom: 10px;">🏢 Mid-market</h4>
+                        <p style="font-size: 0.9rem; color: #666; margin-bottom: 10px;">Empresas medianas</p>
+                        <div style="font-size: 0.8rem; color: #888;">
+                            <div>ARPU: $800/mes</div>
+                            <div>Churn: 2% mensual</div>
+                            <div>CAC: $4,000</div>
+                        </div>
+                    </div>
+                    
+                    <div class="preset-card" onclick="loadPreset('enterprise')" style="background: white; padding: 20px; border-radius: 10px; border: 2px solid #e0e0e0; cursor: pointer; transition: all 0.3s ease;">
+                        <h4 style="color: #333; margin-bottom: 10px;">🏢 Enterprise</h4>
+                        <p style="font-size: 0.9rem; color: #666; margin-bottom: 10px;">Grandes empresas</p>
+                        <div style="font-size: 0.8rem; color: #888;">
+                            <div>ARPU: $3,500/mes</div>
+                            <div>Churn: 0.5% mensual</div>
+                            <div>CAC: $12,000</div>
+                        </div>
+                    </div>
+                    
+                    <div class="preset-card" onclick="loadPreset('b2c')" style="background: white; padding: 20px; border-radius: 10px; border: 2px solid #e0e0e0; cursor: pointer; transition: all 0.3s ease;">
+                        <h4 style="color: #333; margin-bottom: 10px;">👥 B2C/Freemium</h4>
+                        <p style="font-size: 0.9rem; color: #666; margin-bottom: 10px;">Consumidores finales</p>
+                        <div style="font-size: 0.8rem; color: #888;">
+                            <div>ARPU: $10/mes</div>
+                            <div>Churn: 7% mensual</div>
+                            <div>CAC: $15</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sección 1: Checklist de Patrones LTV -->
+            <div class="section">
+                <h2>📊 Evaluación de Patrones LTV</h2>
+                
+                <div class="explanation-box">
+                    <h4>¿Qué es el LTV y por qué es importante para tu agencia?</h4>
+                    <p><strong>LTV (Lifetime Value)</strong> es el valor total que un cliente final del SaaS genera durante toda su relación con el SaaS. Esto determina cuánto puede pagar el SaaS por adquirir ese cliente a través de Google Ads. Un LTV alto significa que el SaaS puede permitirse pagar más por cliente (CAC más alto) y por tanto, más presupuesto para tu agencia.</p>
+                </div>
+                
+                <p style="margin-bottom: 20px; color: #666;">Marca las características que aplican a los clientes finales del SaaS (los usuarios que el SaaS quiere atraer con Google Ads).</p>
+                
+                <div class="checklist-grid">
+                    <div class="checklist-item">
+                        <h3>🏢 Perfil del Cliente Final</h3>
+                        <div class="checkbox-group">
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="cliente-enterprise" data-score="15">
+                                <label for="cliente-enterprise">Empresa Enterprise (500+ empleados)</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="cliente-mid" data-score="12">
+                                <label for="cliente-mid">Empresa Mediana (50-500 empleados)</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="cliente-startup" data-score="8">
+                                <label for="cliente-startup">Startup/Scale-up (10-50 empleados)</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="cliente-tech" data-score="10">
+                                <label for="cliente-tech">Sector Tecnológico/Digital</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="checklist-item">
+                        <h3>💰 Valor del Cliente para el SaaS</h3>
+                        <div class="checkbox-group">
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="modelo-suscripcion" data-score="15">
+                                <label for="modelo-suscripcion">SaaS con modelo de suscripción recurrente</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="precio-alto" data-score="12">
+                                <label for="precio-alto">Precio alto del SaaS (>$500/mes)</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="precio-medio" data-score="8">
+                                <label for="precio-medio">Precio medio del SaaS ($100-500/mes)</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="contrato-anual" data-score="10">
+                                <label for="contrato-anual">Contratos anuales del SaaS</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="checklist-item">
+                        <h3>🎯 Comportamiento del Cliente Final</h3>
+                        <div class="checkbox-group">
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="tiempo-sitio-alto" data-score="8">
+                                <label for="tiempo-sitio-alto">Tiempo alto en sitio del SaaS (>3 min)</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="paginas-multiples" data-score="6">
+                                <label for="paginas-multiples">Visita múltiples páginas del SaaS</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="descarga-recursos" data-score="7">
+                                <label for="descarga-recursos">Descarga recursos/whitepapers</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="retorno-visita" data-score="9">
+                                <label for="retorno-visita">Retorna al sitio múltiples veces</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="checklist-item">
+                        <h3>📈 Indicadores de Calidad del Cliente Final</h3>
+                        <div class="checkbox-group">
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="decision-maker" data-score="12">
+                                <label for="decision-maker">Es decision maker o influyente</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="presupuesto-confirmado" data-score="10">
+                                <label for="presupuesto-confirmado">Presupuesto confirmado para el SaaS</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="urgencia-alta" data-score="8">
+                                <label for="urgencia-alta">Urgencia alta en la compra</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="competencia-evaluada" data-score="6">
+                                <label for="competencia-evaluada">Ya evaluó competencia del SaaS</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="score-display">
+                    <h3>Score de Probabilidad LTV</h3>
+                    <div class="score-number" id="ltv-score">0</div>
+                    <div class="score-description" id="ltv-description">Completa el checklist para obtener tu score</div>
+                </div>
+            </div>
+
+            <!-- Sección 2: Patrones LTV (Categorías) -->
+            <div class="section">
+                <h2>🔑 Patrones LTV - Selecciona tus Categorías</h2>
+                
+                <div class="explanation-box">
+                    <h4>¿Por qué usar categorías en lugar de números?</h4>
+                    <p>En lugar de pedir números fríos, te pedimos que selecciones <strong>categorías</strong> que representan patrones típicos de tu industria. Esto es más fácil y preciso porque cada categoría tiene valores típicos asociados que hemos investigado.</p>
+                </div>
+                
+                <p style="margin-bottom: 20px; color: #666;">Selecciona las categorías que mejor describan tu caso. Los valores se calcularán automáticamente basándose en patrones típicos de la industria.</p>
+                
+                <div class="patterns-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+                    
+                    <!-- Ticket Promedio -->
+                    <div class="pattern-card" style="background: white; padding: 20px; border-radius: 10px; border: 2px solid #e0e0e0;">
+                        <h3 style="color: #333; margin-bottom: 15px;">💰 Ticket Promedio Esperado (ARPU)</h3>
+                        <div class="pattern-options">
+                            <label class="pattern-option" style="display: block; margin-bottom: 10px; cursor: pointer;">
+                                <input type="radio" name="ticket-category" value="bajo" data-arpu="25" style="margin-right: 10px;">
+                                <strong>Bajo</strong> (<$50/mes) - $25/mes típico
+                            </label>
+                            <label class="pattern-option" style="display: block; margin-bottom: 10px; cursor: pointer;">
+                                <input type="radio" name="ticket-category" value="medio" data-arpu="200" style="margin-right: 10px;">
+                                <strong>Medio</strong> ($50-500/mes) - $200/mes típico
+                            </label>
+                            <label class="pattern-option" style="display: block; margin-bottom: 10px; cursor: pointer;">
+                                <input type="radio" name="ticket-category" value="alto" data-arpu="1000" style="margin-right: 10px;">
+                                <strong>Alto</strong> ($500-2,000/mes) - $1,000/mes típico
+                            </label>
+                            <label class="pattern-option" style="display: block; margin-bottom: 10px; cursor: pointer;">
+                                <input type="radio" name="ticket-category" value="enterprise" data-arpu="3500" style="margin-right: 10px;">
+                                <strong>Enterprise</strong> (>$2,000/mes) - $3,500/mes típico
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Tipo de Cliente (ICP) -->
+                    <div class="pattern-card" style="background: white; padding: 20px; border-radius: 10px; border: 2px solid #e0e0e0;">
+                        <h3 style="color: #333; margin-bottom: 15px;">👥 Tipo de Cliente (ICP)</h3>
+                        <div class="pattern-options">
+                            <label class="pattern-option" style="display: block; margin-bottom: 10px; cursor: pointer;">
+                                <input type="radio" name="icp-category" value="b2c" data-churn="0.07" data-cac="15" style="margin-right: 10px;">
+                                <strong>B2C</strong> - Consumidores finales
+                            </label>
+                            <label class="pattern-option" style="display: block; margin-bottom: 10px; cursor: pointer;">
+                                <input type="radio" name="icp-category" value="b2b_smb" data-churn="0.04" data-cac="800" style="margin-right: 10px;">
+                                <strong>B2B SMB</strong> - Pequeñas empresas
+                            </label>
+                            <label class="pattern-option" style="display: block; margin-bottom: 10px; cursor: pointer;">
+                                <input type="radio" name="icp-category" value="b2b_mid" data-churn="0.02" data-cac="4000" style="margin-right: 10px;">
+                                <strong>B2B Mid-market</strong> - Empresas medianas
+                            </label>
+                            <label class="pattern-option" style="display: block; margin-bottom: 10px; cursor: pointer;">
+                                <input type="radio" name="icp-category" value="b2b_enterprise" data-churn="0.005" data-cac="12000" style="margin-right: 10px;">
+                                <strong>B2B Enterprise</strong> - Grandes empresas
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Sales Motion -->
+                    <div class="pattern-card" style="background: white; padding: 20px; border-radius: 10px; border: 2px solid #e0e0e0;">
+                        <h3 style="color: #333; margin-bottom: 15px;">🎯 Sales Motion</h3>
+                        <div class="pattern-options">
+                            <label class="pattern-option" style="display: block; margin-bottom: 10px; cursor: pointer;">
+                                <input type="radio" name="sales-motion" value="self_serve" data-target-ratio="3.5" style="margin-right: 10px;">
+                                <strong>Self-serve</strong> - Autoservicio
+                            </label>
+                            <label class="pattern-option" style="display: block; margin-bottom: 10px; cursor: pointer;">
+                                <input type="radio" name="sales-motion" value="inside_sales" data-target-ratio="3" checked style="margin-right: 10px;">
+                                <strong>Inside Sales</strong> - Ventas internas
+                            </label>
+                            <label class="pattern-option" style="display: block; margin-bottom: 10px; cursor: pointer;">
+                                <input type="radio" name="sales-motion" value="field_sales" data-target-ratio="2.5" style="margin-right: 10px;">
+                                <strong>Field Sales / Enterprise</strong> - Ventas de campo
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Modelo de Contrato -->
+                    <div class="pattern-card" style="background: white; padding: 20px; border-radius: 10px; border: 2px solid #e0e0e0;">
+                        <h3 style="color: #333; margin-bottom: 15px;">📋 Modelo de Contrato</h3>
+                        <div class="pattern-options">
+                            <label class="pattern-option" style="display: block; margin-bottom: 10px; cursor: pointer;">
+                                <input type="radio" name="contract-model" value="monthly" data-churn-multiplier="1" style="margin-right: 10px;">
+                                <strong>Mensual</strong> - Facturación mensual
+                            </label>
+                            <label class="pattern-option" style="display: block; margin-bottom: 10px; cursor: pointer;">
+                                <input type="radio" name="contract-model" value="annual" data-churn-multiplier="0.7" checked style="margin-right: 10px;">
+                                <strong>Anual con descuento</strong> - Contratos anuales
+                            </label>
+                            <label class="pattern-option" style="display: block; margin-bottom: 10px; cursor: pointer;">
+                                <input type="radio" name="contract-model" value="multi_year" data-churn-multiplier="0.5" style="margin-right: 10px;">
+                                <strong>Multi-año</strong> - Contratos plurianuales
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Retención Esperada -->
+                    <div class="pattern-card" style="background: white; padding: 20px; border-radius: 10px; border: 2px solid #e0e0e0;">
+                        <h3 style="color: #333; margin-bottom: 15px;">📈 Retención Esperada</h3>
+                        <div class="pattern-options">
+                            <label class="pattern-option" style="display: block; margin-bottom: 10px; cursor: pointer;">
+                                <input type="radio" name="retention-category" value="alta" data-churn="0.01" style="margin-right: 10px;">
+                                <strong>Alta</strong> (Enterprise anual, churn <1%)
+                            </label>
+                            <label class="pattern-option" style="display: block; margin-bottom: 10px; cursor: pointer;">
+                                <input type="radio" name="retention-category" value="media" data-churn="0.03" checked style="margin-right: 10px;">
+                                <strong>Media</strong> (SMB, churn 2-4%)
+                            </label>
+                            <label class="pattern-option" style="display: block; margin-bottom: 10px; cursor: pointer;">
+                                <input type="radio" name="retention-category" value="baja" data-churn="0.07" style="margin-right: 10px;">
+                                <strong>Baja</strong> (B2C, churn >5%)
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Gross Margin -->
+                    <div class="pattern-card" style="background: white; padding: 20px; border-radius: 10px; border: 2px solid #e0e0e0;">
+                        <h3 style="color: #333; margin-bottom: 15px;">💎 Gross Margin</h3>
+                        <div class="pattern-options">
+                            <label class="pattern-option" style="display: block; margin-bottom: 10px; cursor: pointer;">
+                                <input type="radio" name="margin-category" value="alto" data-margin="0.85" style="margin-right: 10px;">
+                                <strong>Alto SaaS puro</strong> (>80%) - 85% típico
+                            </label>
+                            <label class="pattern-option" style="display: block; margin-bottom: 10px; cursor: pointer;">
+                                <input type="radio" name="margin-category" value="medio" data-margin="0.75" checked style="margin-right: 10px;">
+                                <strong>Medio</strong> (70-80%) - 75% típico
+                            </label>
+                            <label class="pattern-option" style="display: block; margin-bottom: 10px; cursor: pointer;">
+                                <input type="radio" name="margin-category" value="bajo" data-margin="0.65" style="margin-right: 10px;">
+                                <strong>Bajo</strong> (infraestructura heavy, <70%) - 65% típico
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="text-align: center; margin-top: 30px;">
+                    <button class="btn" onclick="calculateFromPatterns()">🧮 Calcular LTV/CAC desde Patrones</button>
+                </div>
+            </div>
+                    
+                    <div class="results">
+                        <h3 style="margin-bottom: 20px; color: #333;">Resultados por Escenario</h3>
+                        
+                        <div class="scenario optimistic">
+                            <h4>🚀 Escenario Optimista</h4>
+                            <div class="cac-result" id="cac-optimistic">$0</div>
+                            <p>LTV +20%, Recuperación -10%</p>
+                        </div>
+                        
+                        <div class="scenario realistic">
+                            <h4>📊 Escenario Realista</h4>
+                            <div class="cac-result" id="cac-realistic">$0</div>
+                            <p>Valores base</p>
+                        </div>
+                        
+                        <div class="scenario pessimistic">
+                            <h4>⚠️ Escenario Pesimista</h4>
+                            <div class="cac-result" id="cac-pessimistic">$0</div>
+                            <p>LTV -20%, Recuperación +20%</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <button class="btn" onclick="calculateCAC()">Calcular CAC Máximo</button>
+                
+                <div class="chart-container">
+                    <h3 style="margin-bottom: 20px;">Gráfico de Recuperación de Inversión</h3>
+                    <canvas id="roiChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+
+            <!-- Sección de Exportación -->
+            <div class="export-section">
+                <h3>📊 Exportar Resultados</h3>
+                <p style="margin-bottom: 20px; color: #666;">Guarda y comparte los resultados de tu análisis</p>
+                <div class="export-buttons">
+                    <button class="export-btn" onclick="exportToPDF()">📄 Exportar a PDF</button>
+                    <button class="export-btn" onclick="exportToExcel()">📊 Exportar a Excel</button>
+                    <button class="export-btn" onclick="shareResults()">🔗 Compartir Enlace</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let roiChart = null;
+
+        // Presets por ICP según la guía
+        const PRESETS = {
+            b2b_smb: {
+                name: 'B2B SMB',
+                arpu: 150,
+                churnMonthly: 0.04,
+                grossMargin: 0.75,
+                cac: 800,
+                targetRatio: 3,
+                salesMotion: 'inside_sales',
+                contractType: 'monthly'
+            },
+            mid_market: {
+                name: 'Mid-market',
+                arpu: 800,
+                churnMonthly: 0.02,
+                grossMargin: 0.8,
+                cac: 4000,
+                targetRatio: 3,
+                salesMotion: 'inside_sales',
+                contractType: 'monthly'
+            },
+            enterprise: {
+                name: 'Enterprise',
+                arpu: 3500,
+                churnMonthly: 0.005,
+                grossMargin: 0.85,
+                cac: 12000,
+                targetRatio: 2.5,
+                salesMotion: 'field_sales',
+                contractType: 'annual'
+            },
+            b2c: {
+                name: 'B2C/Freemium',
+                arpu: 10,
+                churnMonthly: 0.07,
+                grossMargin: 0.6,
+                cac: 15,
+                targetRatio: 3.5,
+                salesMotion: 'self_serve',
+                contractType: 'monthly'
+            }
+        };
+
+        // Funciones de cálculo mejoradas según la guía
+        function convertChurnAnnualToMonthly(churnAnnual) {
+            if (churnAnnual <= 0) return 0;
+            return 1 - Math.pow(1 - churnAnnual, 1 / 12);
+        }
+
+        function customerLifetimeMonths(churnMonthly) {
+            if (churnMonthly <= 0) return Infinity;
+            return 1 / churnMonthly;
+        }
+
+        function calculateLTV(arpuMonthly, churnMonthly, grossMargin) {
+            const life = customerLifetimeMonths(churnMonthly);
+            if (!isFinite(life)) return 0;
+            return arpuMonthly * life * grossMargin;
+        }
+
+        function calculatePaybackMonths(cac, arpuMonthly, grossMargin) {
+            const monthlyContribution = arpuMonthly * grossMargin;
+            if (monthlyContribution <= 0) return Infinity;
+            return cac / monthlyContribution;
+        }
+
+        function calculateLTVCAC(ltv, cac) {
+            if (cac <= 0) return Infinity;
+            return ltv / cac;
+        }
+
+        // Función para calcular el score LTV mejorado
+        function calculateLTVScore() {
+            const checkboxes = document.querySelectorAll('.checklist-item input[type="checkbox"]:checked');
+            let totalScore = 0;
+            
+            checkboxes.forEach(checkbox => {
+                totalScore += parseInt(checkbox.dataset.score);
+            });
+            
+            const scoreElement = document.getElementById('ltv-score');
+            const descriptionElement = document.getElementById('ltv-description');
+            
+            scoreElement.textContent = totalScore;
+            
+            if (totalScore >= 80) {
+                descriptionElement.textContent = 'Excelente - Alta probabilidad de LTV alto';
+                scoreElement.style.color = '#4caf50';
+            } else if (totalScore >= 60) {
+                descriptionElement.textContent = 'Bueno - Probabilidad media-alta de LTV';
+                scoreElement.style.color = '#ff9800';
+            } else if (totalScore >= 40) {
+                descriptionElement.textContent = 'Regular - Probabilidad media de LTV';
+                scoreElement.style.color = '#ff5722';
+            } else {
+                descriptionElement.textContent = 'Bajo - Probabilidad baja de LTV';
+                scoreElement.style.color = '#f44336';
+            }
+        }
+
+        // Función para cargar preset
+        function loadPreset(presetKey) {
+            const preset = PRESETS[presetKey];
+            if (!preset) return;
+            
+            // Seleccionar las categorías correspondientes al preset
+            selectPatternFromPreset(preset);
+            
+            // Calcular automáticamente
+            calculateFromPatterns();
+        }
+
+        // Función para seleccionar patrones basados en preset
+        function selectPatternFromPreset(preset) {
+            // Seleccionar ticket category basado en ARPU
+            if (preset.arpu <= 50) {
+                document.querySelector('input[name="ticket-category"][value="bajo"]').checked = true;
+            } else if (preset.arpu <= 500) {
+                document.querySelector('input[name="ticket-category"][value="medio"]').checked = true;
+            } else if (preset.arpu <= 2000) {
+                document.querySelector('input[name="ticket-category"][value="alto"]').checked = true;
+            } else {
+                document.querySelector('input[name="ticket-category"][value="enterprise"]').checked = true;
+            }
+
+            // Seleccionar ICP category
+            if (preset.arpu <= 50 && preset.churnMonthly >= 0.05) {
+                document.querySelector('input[name="icp-category"][value="b2c"]').checked = true;
+            } else if (preset.arpu <= 500) {
+                document.querySelector('input[name="icp-category"][value="b2b_smb"]').checked = true;
+            } else if (preset.arpu <= 2000) {
+                document.querySelector('input[name="icp-category"][value="b2b_mid"]').checked = true;
+            } else {
+                document.querySelector('input[name="icp-category"][value="b2b_enterprise"]').checked = true;
+            }
+
+            // Seleccionar sales motion
+            document.querySelector(`input[name="sales-motion"][value="${preset.salesMotion}"]`).checked = true;
+
+            // Seleccionar contract model
+            document.querySelector(`input[name="contract-model"][value="${preset.contractType}"]`).checked = true;
+
+            // Seleccionar retention basado en churn
+            if (preset.churnMonthly <= 0.01) {
+                document.querySelector('input[name="retention-category"][value="alta"]').checked = true;
+            } else if (preset.churnMonthly <= 0.04) {
+                document.querySelector('input[name="retention-category"][value="media"]').checked = true;
+            } else {
+                document.querySelector('input[name="retention-category"][value="baja"]').checked = true;
+            }
+
+            // Seleccionar margin basado en gross margin
+            if (preset.grossMargin >= 0.8) {
+                document.querySelector('input[name="margin-category"][value="alto"]').checked = true;
+            } else if (preset.grossMargin >= 0.7) {
+                document.querySelector('input[name="margin-category"][value="medio"]').checked = true;
+            } else {
+                document.querySelector('input[name="margin-category"][value="bajo"]').checked = true;
+            }
+        }
+
+        // Función para calcular desde patrones/categorías
+        function calculateFromPatterns() {
+            // Obtener valores de las categorías seleccionadas
+            const ticketCategory = document.querySelector('input[name="ticket-category"]:checked');
+            const icpCategory = document.querySelector('input[name="icp-category"]:checked');
+            const salesMotion = document.querySelector('input[name="sales-motion"]:checked');
+            const contractModel = document.querySelector('input[name="contract-model"]:checked');
+            const retentionCategory = document.querySelector('input[name="retention-category"]:checked');
+            const marginCategory = document.querySelector('input[name="margin-category"]:checked');
+
+            if (!ticketCategory || !icpCategory || !salesMotion || !contractModel || !retentionCategory || !marginCategory) {
+                alert('Por favor selecciona todas las categorías antes de calcular');
+                return;
+            }
+
+            // Extraer valores de los data attributes
+            const arpuMonthly = parseFloat(ticketCategory.dataset.arpu);
+            const baseChurn = parseFloat(retentionCategory.dataset.churn);
+            const churnMultiplier = parseFloat(contractModel.dataset.churnMultiplier);
+            const grossMargin = parseFloat(marginCategory.dataset.margin);
+            const targetRatio = parseFloat(salesMotion.dataset.targetRatio);
+            const cacActual = parseFloat(icpCategory.dataset.cac);
+
+            // Calcular churn final (aplicar multiplicador del contrato)
+            const churnFinal = baseChurn * churnMultiplier;
+
+            // Calcular LTV usando las fórmulas de la guía
+            const ltv = calculateLTV(arpuMonthly, churnFinal, grossMargin);
+            const paybackMonths = calculatePaybackMonths(cacActual, arpuMonthly, grossMargin);
+            const ltvCacRatio = calculateLTVCAC(ltv, cacActual);
+
+            // Calcular score del checklist
+            const checklistScore = calculateChecklistScore();
+            const scoreNormalized = checklistScore / 100;
+
+            // Calcular CAC recomendado usando la fórmula de la guía
+            const factor = 0.8 + 0.4 * scoreNormalized;
+            const recommendedCAC = (ltv / targetRatio) * factor;
+
+            // Escenarios
+            const escenarios = {
+                optimistic: {
+                    ltvMultiplier: 1.2,
+                    churnMultiplier: 0.8,
+                    name: 'Optimista'
+                },
+                realistic: {
+                    ltvMultiplier: 1.0,
+                    churnMultiplier: 1.0,
+                    name: 'Realista'
+                },
+                pessimistic: {
+                    ltvMultiplier: 0.8,
+                    churnMultiplier: 1.2,
+                    name: 'Pesimista'
+                }
+            };
+
+            const resultados = {};
+
+            Object.keys(escenarios).forEach(escenario => {
+                const config = escenarios[escenario];
+                const ltvEscenario = ltv * config.ltvMultiplier;
+                const churnEscenario = churnFinal * config.churnMultiplier;
+
+                // Calcular CAC máximo para este escenario
+                const cacMaximo = (ltvEscenario / targetRatio) * factor;
+                resultados[escenario] = cacMaximo;
+
+                // Actualizar UI
+                document.getElementById(`cac-${escenario}`).textContent = `$${Math.round(cacMaximo).toLocaleString()}`;
+            });
+
+            // Mostrar resultados principales
+            updateMainResults(ltv, paybackMonths, ltvCacRatio, recommendedCAC, targetRatio);
+
+            // Crear gráfico
+            createROIChart(resultados, ltv, paybackMonths);
+
+            // Mostrar resumen de categorías seleccionadas
+            showPatternSummary(arpuMonthly, churnFinal, grossMargin, cacActual, targetRatio);
+        }
+
+        // Función para mostrar resumen de patrones seleccionados
+        function showPatternSummary(arpu, churn, margin, cac, targetRatio) {
+            let summaryDiv = document.getElementById('pattern-summary');
+            if (!summaryDiv) {
+                summaryDiv = document.createElement('div');
+                summaryDiv.id = 'pattern-summary';
+                summaryDiv.className = 'section';
+                summaryDiv.innerHTML = `
+                    <h2>📋 Resumen de Patrones Seleccionados</h2>
+                    <div class="summary-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 20px;">
+                        <div class="summary-item" style="background: #f8f9fa; padding: 15px; border-radius: 8px; text-align: center;">
+                            <div style="font-weight: bold; color: #333;">ARPU</div>
+                            <div style="font-size: 1.2rem; color: #667eea;">$${arpu}/mes</div>
+                        </div>
+                        <div class="summary-item" style="background: #f8f9fa; padding: 15px; border-radius: 8px; text-align: center;">
+                            <div style="font-weight: bold; color: #333;">Churn</div>
+                            <div style="font-size: 1.2rem; color: #667eea;">${(churn * 100).toFixed(1)}%</div>
+                        </div>
+                        <div class="summary-item" style="background: #f8f9fa; padding: 15px; border-radius: 8px; text-align: center;">
+                            <div style="font-weight: bold; color: #333;">Margen</div>
+                            <div style="font-size: 1.2rem; color: #667eea;">${(margin * 100).toFixed(0)}%</div>
+                        </div>
+                        <div class="summary-item" style="background: #f8f9fa; padding: 15px; border-radius: 8px; text-align: center;">
+                            <div style="font-weight: bold; color: #333;">CAC Actual</div>
+                            <div style="font-size: 1.2rem; color: #667eea;">$${cac}</div>
+                        </div>
+                        <div class="summary-item" style="background: #f8f9fa; padding: 15px; border-radius: 8px; text-align: center;">
+                            <div style="font-weight: bold; color: #333;">Target Ratio</div>
+                            <div style="font-size: 1.2rem; color: #667eea;">${targetRatio}:1</div>
+                        </div>
+                    </div>
+                `;
+                
+                // Insertar después de la sección de patrones
+                const patternsSection = document.querySelector('.section:nth-of-type(2)');
+                patternsSection.parentNode.insertBefore(summaryDiv, patternsSection.nextSibling);
+            } else {
+                // Actualizar valores existentes
+                const summaryItems = summaryDiv.querySelectorAll('.summary-item');
+                summaryItems[0].querySelector('div:last-child').textContent = `$${arpu}/mes`;
+                summaryItems[1].querySelector('div:last-child').textContent = `${(churn * 100).toFixed(1)}%`;
+                summaryItems[2].querySelector('div:last-child').textContent = `${(margin * 100).toFixed(0)}%`;
+                summaryItems[3].querySelector('div:last-child').textContent = `$${cac}`;
+                summaryItems[4].querySelector('div:last-child').textContent = `${targetRatio}:1`;
+            }
+        }
+
+        // Función para calcular CAC máximo usando las fórmulas de la guía
+        function calculateCAC() {
+            const arpuMonthly = parseFloat(document.getElementById('ltv-base').value) || 0;
+            const churnMonthly = parseFloat(document.getElementById('churn-monthly').value) || 4;
+            const grossMargin = parseFloat(document.getElementById('margen').value) || 75;
+            const cacActual = parseFloat(document.getElementById('cac-input').value) || 0;
+            const salesMotion = document.getElementById('sales-motion').value;
+            const contractType = document.getElementById('contract-type').value;
+            
+            if (arpuMonthly === 0) {
+                alert('Por favor ingresa un ARPU mensual válido');
+                return;
+            }
+            
+            // Convertir porcentajes a decimales
+            const churnDecimal = churnMonthly / 100;
+            const marginDecimal = grossMargin / 100;
+            
+            // Calcular LTV usando las fórmulas de la guía
+            const ltv = calculateLTV(arpuMonthly, churnDecimal, marginDecimal);
+            const paybackMonths = calculatePaybackMonths(cacActual, arpuMonthly, marginDecimal);
+            const ltvCacRatio = calculateLTVCAC(ltv, cacActual);
+            
+            // Calcular score del checklist
+            const checklistScore = calculateChecklistScore();
+            const scoreNormalized = checklistScore / 100;
+            
+            // Determinar target LTV/CAC ratio basado en sales motion
+            let targetRatio = 3;
+            if (salesMotion === 'field_sales') targetRatio = 2.5;
+            if (salesMotion === 'self_serve') targetRatio = 3.5;
+            
+            // Calcular CAC recomendado usando la fórmula de la guía
+            const factor = 0.8 + 0.4 * scoreNormalized;
+            const recommendedCAC = (ltv / targetRatio) * factor;
+            
+            // Escenarios
+            const escenarios = {
+                optimistic: {
+                    ltvMultiplier: 1.2,
+                    churnMultiplier: 0.8,
+                    name: 'Optimista'
+                },
+                realistic: {
+                    ltvMultiplier: 1.0,
+                    churnMultiplier: 1.0,
+                    name: 'Realista'
+                },
+                pessimistic: {
+                    ltvMultiplier: 0.8,
+                    churnMultiplier: 1.2,
+                    name: 'Pesimista'
+                }
+            };
+            
+            const resultados = {};
+            
+            Object.keys(escenarios).forEach(escenario => {
+                const config = escenarios[escenario];
+                const ltvEscenario = ltv * config.ltvMultiplier;
+                const churnEscenario = churnDecimal * config.churnMultiplier;
+                
+                // Calcular CAC máximo para este escenario
+                const cacMaximo = (ltvEscenario / targetRatio) * factor;
+                resultados[escenario] = cacMaximo;
+                
+                // Actualizar UI
+                document.getElementById(`cac-${escenario}`).textContent = `$${Math.round(cacMaximo).toLocaleString()}`;
+            });
+            
+            // Mostrar resultados principales
+            updateMainResults(ltv, paybackMonths, ltvCacRatio, recommendedCAC, targetRatio);
+            
+            // Crear gráfico
+            createROIChart(resultados, ltv, paybackMonths);
+        }
+
+        // Función para calcular score del checklist
+        function calculateChecklistScore() {
+            const checkboxes = document.querySelectorAll('.checklist-item input[type="checkbox"]:checked');
+            let totalScore = 0;
+            
+            checkboxes.forEach(checkbox => {
+                totalScore += parseInt(checkbox.dataset.score);
+            });
+            
+            return totalScore;
+        }
+
+        // Función para actualizar resultados principales
+        function updateMainResults(ltv, paybackMonths, ltvCacRatio, recommendedCAC, targetRatio) {
+            // Crear o actualizar sección de resultados principales
+            let mainResultsDiv = document.getElementById('main-results');
+            if (!mainResultsDiv) {
+                mainResultsDiv = document.createElement('div');
+                mainResultsDiv.id = 'main-results';
+                mainResultsDiv.className = 'section';
+                mainResultsDiv.innerHTML = `
+                    <h2>📊 Resultados Principales</h2>
+                    <div class="results-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 20px;">
+                        <div class="result-card" style="background: #e8f5e8; padding: 20px; border-radius: 10px; border-left: 5px solid #4caf50;">
+                            <h4 style="color: #2e7d32; margin-bottom: 10px;">💰 LTV</h4>
+                            <div id="ltv-result" style="font-size: 2rem; font-weight: bold; color: #333;">$0</div>
+                            <div style="font-size: 0.9rem; color: #666;">Valor de vida del cliente</div>
+                        </div>
+                        <div class="result-card" style="background: #e3f2fd; padding: 20px; border-radius: 10px; border-left: 5px solid #2196f3;">
+                            <h4 style="color: #1976d2; margin-bottom: 10px;">⏱️ Payback</h4>
+                            <div id="payback-result" style="font-size: 2rem; font-weight: bold; color: #333;">0 meses</div>
+                            <div style="font-size: 0.9rem; color: #666;">Tiempo de recuperación</div>
+                        </div>
+                        <div class="result-card" style="background: #fff3e0; padding: 20px; border-radius: 10px; border-left: 5px solid #ff9800;">
+                            <h4 style="color: #f57c00; margin-bottom: 10px;">📈 LTV/CAC</h4>
+                            <div id="ratio-result" style="font-size: 2rem; font-weight: bold; color: #333;">0</div>
+                            <div style="font-size: 0.9rem; color: #666;">Ratio actual</div>
+                        </div>
+                        <div class="result-card" style="background: #f3e5f5; padding: 20px; border-radius: 10px; border-left: 5px solid #9c27b0;">
+                            <h4 style="color: #7b1fa2; margin-bottom: 10px;">🎯 CAC Recomendado</h4>
+                            <div id="recommended-cac" style="font-size: 2rem; font-weight: bold; color: #333;">$0</div>
+                            <div style="font-size: 0.9rem; color: #666;">Basado en score</div>
+                        </div>
+                    </div>
+                `;
+                
+                // Insertar después de la calculadora
+                const calculatorSection = document.querySelector('.section:nth-of-type(3)');
+                calculatorSection.parentNode.insertBefore(mainResultsDiv, calculatorSection.nextSibling);
+            }
+            
+            // Actualizar valores
+            document.getElementById('ltv-result').textContent = `$${Math.round(ltv).toLocaleString()}`;
+            document.getElementById('payback-result').textContent = `${Math.round(paybackMonths)} meses`;
+            document.getElementById('ratio-result').textContent = ltvCacRatio.toFixed(1);
+            document.getElementById('recommended-cac').textContent = `$${Math.round(recommendedCAC).toLocaleString()}`;
+            
+            // Colorear según salud del negocio
+            const paybackElement = document.getElementById('payback-result');
+            const ratioElement = document.getElementById('ratio-result');
+            
+            if (paybackMonths < 12) {
+                paybackElement.style.color = '#4caf50';
+            } else if (paybackMonths < 24) {
+                paybackElement.style.color = '#ff9800';
+            } else {
+                paybackElement.style.color = '#f44336';
+            }
+            
+            if (ltvCacRatio >= targetRatio) {
+                ratioElement.style.color = '#4caf50';
+            } else if (ltvCacRatio >= targetRatio * 0.7) {
+                ratioElement.style.color = '#ff9800';
+            } else {
+                ratioElement.style.color = '#f44336';
+            }
+        }
+
+        // Función para crear gráfico de ROI
+        function createROIChart(resultados, ltvAjustado, tiempoRecuperacion) {
+            const ctx = document.getElementById('roiChart').getContext('2d');
+            
+            if (roiChart) {
+                roiChart.destroy();
+            }
+            
+            const meses = Array.from({length: Math.ceil(tiempoRecuperacion * 1.5)}, (_, i) => i + 1);
+            
+            roiChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: meses,
+                    datasets: [
+                        {
+                            label: 'Escenario Optimista',
+                            data: meses.map(mes => {
+                                const cac = resultados.optimistic;
+                                const ltv = ltvAjustado * 1.2;
+                                const tiempo = tiempoRecuperacion * 0.9;
+                                const flujoAcumulado = (ltv / tiempo) * mes;
+                                return Math.max(0, flujoAcumulado - cac);
+                            }),
+                            borderColor: '#4caf50',
+                            backgroundColor: 'rgba(76, 175, 80, 0.1)',
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Escenario Realista',
+                            data: meses.map(mes => {
+                                const cac = resultados.realistic;
+                                const flujoAcumulado = (ltvAjustado / tiempoRecuperacion) * mes;
+                                return Math.max(0, flujoAcumulado - cac);
+                            }),
+                            borderColor: '#2196f3',
+                            backgroundColor: 'rgba(33, 150, 243, 0.1)',
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Escenario Pesimista',
+                            data: meses.map(mes => {
+                                const cac = resultados.pessimistic;
+                                const ltv = ltvAjustado * 0.8;
+                                const tiempo = tiempoRecuperacion * 1.2;
+                                const flujoAcumulado = (ltv / tiempo) * mes;
+                                return Math.max(0, flujoAcumulado - cac);
+                            }),
+                            borderColor: '#f44336',
+                            backgroundColor: 'rgba(244, 67, 54, 0.1)',
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Recuperación de Inversión por Mes'
+                        },
+                        legend: {
+                            display: true,
+                            position: 'top'
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Meses'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'ROI Acumulado ($)'
+                            },
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        // Funciones de exportación
+        function exportToPDF() {
+            alert('Función de exportación a PDF en desarrollo. Por ahora puedes usar Ctrl+P para imprimir la página.');
+        }
+
+        function exportToExcel() {
+            const ltvScore = document.getElementById('ltv-score').textContent;
+            const cacOptimistic = document.getElementById('cac-optimistic').textContent;
+            const cacRealistic = document.getElementById('cac-realistic').textContent;
+            const cacPessimistic = document.getElementById('cac-pessimistic').textContent;
+            
+            const data = [
+                ['Métrica', 'Valor'],
+                ['Score LTV', ltvScore],
+                ['CAC Optimista', cacOptimistic],
+                ['CAC Realista', cacRealistic],
+                ['CAC Pesimista', cacPessimistic],
+                ['Fecha', new Date().toLocaleDateString()]
+            ];
+            
+            let csvContent = data.map(row => row.join(',')).join('\n');
+            let blob = new Blob([csvContent], { type: 'text/csv' });
+            let url = window.URL.createObjectURL(blob);
+            let a = document.createElement('a');
+            a.href = url;
+            a.download = 'ltv-cac-analysis.csv';
+            a.click();
+        }
+
+        function shareResults() {
+            const url = window.location.href;
+            navigator.clipboard.writeText(url).then(() => {
+                alert('Enlace copiado al portapapeles. Puedes compartirlo con otros.');
+            });
+        }
+
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            // Agregar event listeners a todos los checkboxes
+            const checkboxes = document.querySelectorAll('.checklist-item input[type="checkbox"]');
+            checkboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    calculateLTVScore();
+                    calculateFromPatterns(); // Recalcular cuando cambie el score
+                });
+            });
+            
+            // Agregar event listeners a las categorías de patrones
+            const patternRadios = document.querySelectorAll('input[type="radio"][name^="ticket"], input[type="radio"][name^="icp"], input[type="radio"][name^="sales"], input[type="radio"][name^="contract"], input[type="radio"][name^="retention"], input[type="radio"][name^="margin"]');
+            patternRadios.forEach(radio => {
+                radio.addEventListener('change', calculateFromPatterns);
+            });
+            
+            // Agregar estilos hover a las tarjetas de preset
+            const presetCards = document.querySelectorAll('.preset-card');
+            presetCards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.borderColor = '#667eea';
+                    this.style.transform = 'translateY(-2px)';
+                    this.style.boxShadow = '0 5px 15px rgba(102, 126, 234, 0.2)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.borderColor = '#e0e0e0';
+                    this.style.transform = 'translateY(0)';
+                    this.style.boxShadow = 'none';
+                });
+            });
+
+            // Agregar estilos hover a las tarjetas de patrones
+            const patternCards = document.querySelectorAll('.pattern-card');
+            patternCards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.borderColor = '#667eea';
+                    this.style.transform = 'translateY(-2px)';
+                    this.style.boxShadow = '0 5px 15px rgba(102, 126, 234, 0.1)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.borderColor = '#e0e0e0';
+                    this.style.transform = 'translateY(0)';
+                    this.style.boxShadow = 'none';
+                });
+            });
+        });
+    </script>
+</body>
+</html>
